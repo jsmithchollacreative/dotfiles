@@ -169,3 +169,8 @@
 128. The Neovim config is LazyVim, tracked as `dot_config/nvim/` -> `$HOME/.config/nvim/`: `init.lua`, `lua/config/*.lua`, `lua/plugins/*.lua`, `lazy-lock.json`, `lazyvim.json`, `stylua.toml`, and `dot_neoconf.json`. This is cross-platform.
 129. Theme is gruvbox, configured in `lua/plugins/colorscheme.lua` (adds `ellisonleao/gruvbox.nvim` and sets the `LazyVim` `opts.colorscheme`). Do not re-enable `lua/plugins/example.lua`; it returns an empty spec.
 130. The standalone Vim config (`dot_vimrc`, `dot_config/vim/`) stays independent of LazyVim; CI validates it by launching `nvim` against `$HOME/.vimrc` and validates LazyVim with a `loadfile` Lua syntax pass over `dot_config/nvim`.
+
+## NIMBUS CONTROL PLANE
+131. `run_after_install-nimbus.sh` installs the Nimbus display control plane (`github.com/jsmithchollacreative/nimbus`) on machines that can run it: it clones the repo to `$HOME/code/nimbus` and runs its `scripts/install-service.sh`, which installs a per-user systemd unit and enables lingering so it starts at boot.
+132. The hook is defensive by design (no `set -e`, explicit guards, `timeout` on the user-bus check) so it never fails `chezmoi apply`; it exits 0 when Docker, a running user systemd manager, or a repo fetch method is unavailable (CI runners, macOS, minimal containers). Cross-platform; the service is a harmless no-op where there is no backlight device.
+133. Nimbus keeps machine-specific settings in `$HOME/code/nimbus/.env`; the installer only writes it when absent, so a machine's bind address is never clobbered.
